@@ -7,7 +7,7 @@
 namespace core {
 
 
-    core::Te
+
 
     void Material::CreateShaderProgram(std::string vertexShaderPath, std::string fragmentShaderPath) {
 

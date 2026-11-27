@@ -18,8 +18,8 @@ namespace core {
         Texture normalTexture;
         const unsigned int materialShaderProgram = glCreateProgram();
     public:
-        Material() {
-
+        Material() : diffuseTexture("textures/WhiteSquare.png"), normalTexture("textures/WhiteNormal.png") {
+            CreateShaderProgram("shaders/modelVertex.vs", "shaders/fragment.fs");
         };
 
         Material(std::string vertexShaderPath, std::string fragmentShaderPath) : diffuseTexture("textures/WhiteSquare.png"), normalTexture("textures/WhiteSquare.png") {
