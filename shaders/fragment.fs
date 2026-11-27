@@ -43,9 +43,6 @@ void main()
             vec3 T_direction = TBN * direction;
             //    normalize(direction);
             vec4 DiffuseColor = max(dot(normalize(normalColor), normalize(T_direction)), 0) * lights[i].color * albedo * lights[i].intensity;
-                 DiffuseColor.w = 0;
-
-
 
             vec3 reflection = reflect(normalize(direction), normalize(fNor));
             vec3 camDir = normalize(fPos - camPos);
@@ -64,12 +61,13 @@ void main()
             vec3 direction = lights[i].position;
             vec3 T_direction = TBN * direction;
             //    normalize(direction);
-            vec4 DiffuseColor = max(dot(normalize(normalColor), normalize(T_direction)), 0) * lights[i].color * albedo;
+            vec4 DiffuseColor = max(dot(normalize(normalColor), normalize(T_direction)), 0) * lights[i].color * albedo * lights[i].intensity;
             //     DiffuseColor.w = 1;
 
             result += DiffuseColor;
         }
     }
+    result.w = 1;
 vec4 ambientColor = vec4(1, 1, 1, 1) * ambientIntensity * albedo;
 ambientColor.w = 1;
     FragColor = clamp(result + ambientColor, 0, 1);

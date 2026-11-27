@@ -288,11 +288,12 @@ int main() {
     core::Model suzanne = core::AssimpLoader::loadModel("models/nonormalmonkey.obj");
     core::Model sphere = core::AssimpLoader::loadModel("models/BlenderSphere.obj");
     core::Model donquixoteplush = core::AssimpLoader::loadModel("models/donquixoteplush.obj");
+    core::Model lightSphere = core::AssimpLoader::loadModel("models/BlenderSphere.obj");
 
     core::Mesh screenQuad = core::Mesh::generateQuad();
     core::Model screenQuadModel({ screenQuad });
 
-    core::Model lightSphere = core::AssimpLoader::loadModel("models/BlenderSphere.obj");
+
     core::Texture cmgtGatoTexture("textures/CMGaTo_crop.png");
     core::Texture donQuixoteTexture("Textures/LCB_Sinner_Don_Quixote_Profile.png");
     core::Texture donQuixoteNormalTexture("Textures/LCB_Sinner_Don_Quixote_Profile_normal.png");

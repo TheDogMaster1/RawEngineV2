@@ -25,6 +25,8 @@ set(IMGUI_SOURCES
         core/Transform.h
         core/Object.cpp
         core/Object.h
+        core/Material.cpp
+        core/Material.h
 )
 
 add_executable(RawEngine main.cpp
