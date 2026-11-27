@@ -6,6 +6,7 @@
 #define RAWENGINE_OBJECT_H
 #include <string>
 #include "Transform.h"
+#include "Material.h"
 
 namespace core {
     class Object {

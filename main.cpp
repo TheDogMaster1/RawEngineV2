@@ -14,6 +14,7 @@
 #include "core/Camera.h"
 #include "core/LightObj.h"
 #include "core/Transform.h"
+#include "core/Material.h"
 //#define MAC_CLION
 #define VSTUDIO
 
@@ -54,6 +55,8 @@ core::LightObj light3(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 2.0f, 0.0f), 
 float ambientIntensity = 0.1f;
 
 std::vector<core::LightObj*> lights;
+
+core::Material lit;
 
 void CameraCallBack(GLFWwindow *window, double xpos, double ypos) {
     if (holdingRMB) {
