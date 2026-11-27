@@ -287,6 +287,7 @@ int main() {
 
     core::Model suzanne = core::AssimpLoader::loadModel("models/nonormalmonkey.obj");
     core::Model sphere = core::AssimpLoader::loadModel("models/BlenderSphere.obj");
+    core::Model donquixoteplush = core::AssimpLoader::loadModel("models/donquixoteplush.obj");
 
     core::Mesh screenQuad = core::Mesh::generateQuad();
     core::Model screenQuadModel({ screenQuad });
@@ -299,6 +300,8 @@ int main() {
     core::Texture brickNormalTexture("Textures/red_brick_nor_gl_4k.png");
     core::Texture hexDifTexture("textures/hexDiff.png");
     core::Texture hexNormTexture("textures/hexNorm.png");
+    core::Texture donplushTexture("textures/donplush.png");
+    core::Texture whiteSquare("textures/WhiteSquare.png");
 
     glm::vec4 clearColor = glm::vec4(0.2f, 0.2f, 0.2f, 1.0f);
     glClearColor(clearColor.r,
@@ -360,6 +363,7 @@ int main() {
         if (ImGui::BeginTabItem("Objects")) {
             ChangeObjectTransforms(&sphere, "Sphere");
             ChangeObjectTransforms(&suzanne, "Suzanne");
+            ChangeObjectTransforms(&donquixoteplush, "Donplush");
             ImGui::EndTabItem();
         }
 
@@ -461,6 +465,11 @@ int main() {
         glUniformMatrix4fv(mMatrixUniform, 1, GL_FALSE, glm::value_ptr(sphere.transform.getModelMatrix()));
         LoadTextures(modelShaderProgram,brickDifTexture, brickNormalTexture);
         sphere.render(drawMode);
+
+        glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection() * donquixoteplush.transform.getModelMatrix()));
+        glUniformMatrix4fv(mMatrixUniform, 1, GL_FALSE, glm::value_ptr(donquixoteplush.transform.getModelMatrix()));
+        LoadTextures(modelShaderProgram,donplushTexture, whiteSquare);
+        donquixoteplush.render(drawMode);
         glBindVertexArray(0);
 
         glUseProgram(modelShaderProgram);

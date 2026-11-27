@@ -20,6 +20,13 @@ uniform Light lights[20];
 
 uniform int lightsAmount;
 
+float linearizeDepthOpenGL(float depth, float nearPlane, float farPlane) {
+    // Convert [0, 1] depth buffer value to [-1, 1] NDC
+    float z_ndc = depth * 2.0f - 1.0f;
+
+    // Return linear distance in world/view units [nearPlane, farPlane]
+    return (2.0f * nearPlane * farPlane) / (farPlane + nearPlane - z_ndc * (farPlane - nearPlane));
+}
 
 void main()
 {
@@ -38,7 +45,7 @@ void main()
             vec4 DiffuseColor = max(dot(normalize(normalColor), normalize(T_direction)), 0) * lights[i].color * albedo * lights[i].intensity;
                  DiffuseColor.w = 0;
 
-            vec4 attenuation = DiffuseColor / (1 + 0.5 * length(direction) + 0.2 * pow(length(direction),2));
+
 
             vec3 reflection = reflect(normalize(direction), normalize(fNor));
             vec3 camDir = normalize(fPos - camPos);
@@ -48,7 +55,10 @@ void main()
             if (lights[i].specularIntensity == 0 || lights[i].intensity == 0){
                 specular = vec4(0);
             }
-            result += attenuation + specular;
+
+            vec4 attenuation = (DiffuseColor + specular) / (1 + 0.5 * length(direction) + 0.2 * pow(length(direction),2));
+
+            result += attenuation;
         }
         else if(lights[i].type == 1){
             vec3 direction = lights[i].position;
@@ -63,6 +73,8 @@ void main()
 vec4 ambientColor = vec4(1, 1, 1, 1) * ambientIntensity * albedo;
 ambientColor.w = 1;
     FragColor = clamp(result + ambientColor, 0, 1);
+//    float z = linearizeDepthOpenGL(gl_FragCoord.z, 0.01, 500);
+//    FragColor = vec4(z, z, z, 1);
 //  FragColor = DiffuseColor;
 //     FragColor = vec4(fNor.x, fNor.y, fNor.z, 1);
 }
