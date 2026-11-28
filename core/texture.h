@@ -12,6 +12,7 @@ namespace core {
     public:
         Texture(const std::string& path);
 
+        Texture();
         GLuint getId();
     };
 

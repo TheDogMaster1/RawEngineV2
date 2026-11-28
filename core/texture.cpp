@@ -34,6 +34,10 @@ namespace core {
         }
     }
 
+    Texture::Texture() {
+        id = 0;
+    }
+
     GLuint Texture::getId() {
         return id;
     }

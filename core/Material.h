@@ -16,31 +16,28 @@
 namespace core {
     class Material {
     private:
-        Texture diffuseTexture;
-        Texture normalTexture;
+        Texture diffuseTexture = Texture();
+        Texture normalTexture = Texture();
 
         unsigned int materialShaderProgram = 0;
 
         GLint difTextureUniform = 0;
         GLint normalTextureUniform = 0;
 
-    public:
-        Material() : diffuseTexture("textures/WhiteSquare.png"), normalTexture("textures/WhiteNormal.png") {
-            CreateShaderProgram("shaders/modelVertex.vs", "shaders/fragment.fs");
-        };
-
-        Material(std::string vertexShaderPath, std::string fragmentShaderPath) : diffuseTexture("textures/WhiteSquare.png"), normalTexture("textures/WhiteSquare.png") {
-            CreateShaderProgram(vertexShaderPath, fragmentShaderPath);
-        }
-
-        void CreateShaderProgram(std::string vertexShaderPath, std::string fragmentShaderPath);
         std::string ReadFileToString(const std::string &filePath);
         GLuint GenerateShader(const std::string &shaderPath, GLuint shaderType);
+        void SetDefaultTextures(std::string texturePath);
+    public:
+        Material() = default;
+
+        void CreateShaderProgram(std::string vertexShaderPath, std::string fragmentShaderPath);
+        void DeleteShaderProgram();
 
         void SetDiffuseTexture(std::string texturePath);
         void SetNormalTexture(std::string texturePath);
-
         void SetTextures();
+
+        void SetCamUniforms(Core::Camera* camera);
 
         unsigned int GetShaderProgram();
     };

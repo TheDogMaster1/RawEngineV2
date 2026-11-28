@@ -26,10 +26,14 @@ namespace core {
         glDeleteShader(vertexShader);
         glDeleteShader(fragmentShader);
 
-        difTextureUniform = glGetUniformLocation(materialShaderProgram, "difTex");
-        normalTextureUniform = glGetUniformLocation(materialShaderProgram, "normalTex");
 
-        SetTextures();
+
+        // SetTextures();
+        SetDefaultTextures("textures/WhiteSquare.png");
+    }
+
+    void Material::DeleteShaderProgram() {
+        glDeleteProgram(materialShaderProgram);
     }
 
     std::string Material::ReadFileToString(const std::string &filePath) {
@@ -70,7 +74,16 @@ namespace core {
         SetTextures();
     }
 
+    void Material::SetDefaultTextures(std::string texturePath) {
+        const Texture defaultTexture = Texture(texturePath);
+        diffuseTexture = defaultTexture;
+        normalTexture = defaultTexture;
+        SetTextures();
+    }
+
     void Material::SetTextures() {
+        difTextureUniform = glGetUniformLocation(materialShaderProgram, "difTex");
+        normalTextureUniform = glGetUniformLocation(materialShaderProgram, "normalTex");
         glUseProgram(materialShaderProgram);
         glActiveTexture(GL_TEXTURE0);
         glUniform1i(difTextureUniform, 0);
@@ -79,7 +92,21 @@ namespace core {
         glUniform1i(normalTextureUniform, 1);
         glBindTexture(GL_TEXTURE_2D, normalTexture.getId());
         glBindVertexArray(0);
+        // printf("diffuse texture id: %d\nnormal texture id: %d\n", diffuseTexture.getId(), normalTexture.getId());
     }
 
-    unsigned int Material::GetShaderProgram() {return materialShaderProgram;}
+    void Material::SetCamUniforms(Core::Camera* camera) {
+        GLint vpMatrixUniform = glGetUniformLocation(materialShaderProgram, "vpMatrix");
+        GLint camPosUniform = glGetUniformLocation(materialShaderProgram, "camPos");
+
+        glUseProgram(materialShaderProgram);
+        glUniformMatrix4fv(vpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera->GetViewProjection()));
+        glUniform3fv(camPosUniform, 1, &camera->GetCameraPos()[0]);
+        glBindVertexArray(0);
+    }
+
+    unsigned int Material::GetShaderProgram() {
+        // SetTextures();
+        return materialShaderProgram;
+    }
 } // core

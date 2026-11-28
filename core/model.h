@@ -10,9 +10,13 @@ namespace core {
     class Model : public Object {
     private:
         std::vector<core::Mesh> meshes;
-    public:
         Material material = Material();
+    public:
+
         Model(std::vector<core::Mesh> meshes) : meshes(meshes) {}
+        Model(std::vector<core::Mesh> meshes, core::Material material) : meshes(meshes), material(material) {}
+        void SetMaterial(Material material);
+        void SetMaterialMatrixUniform();
         void render(GLenum drawMode);
 
     };

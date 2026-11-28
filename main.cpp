@@ -15,7 +15,7 @@
 #include "core/LightObj.h"
 #include "core/Transform.h"
 #include "core/Material.h"
-//#define MAC_CLION
+// #define MAC_CLION
 #define VSTUDIO
 
 #ifdef MAC_CLION
@@ -56,7 +56,7 @@ float ambientIntensity = 0.1f;
 
 std::vector<core::LightObj*> lights;
 
-core::Material lit;
+
 
 void CameraCallBack(GLFWwindow *window, double xpos, double ypos) {
     if (holdingRMB) {
@@ -236,6 +236,8 @@ int main() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+
+
     const GLuint modelVertexShader = generateShader("shaders/modelVertex.vs", GL_VERTEX_SHADER);
     const GLuint fragmentShader = generateShader("shaders/fragment.fs", GL_FRAGMENT_SHADER);
     const GLuint lightObjShader = generateShader("shaders/lightObj.frag", GL_FRAGMENT_SHADER);
@@ -293,17 +295,23 @@ int main() {
     core::Model donquixoteplush = core::AssimpLoader::loadModel("models/donquixoteplush.obj");
     core::Model lightSphere = core::AssimpLoader::loadModel("models/BlenderSphere.obj");
 
+    core::Material lit;
+    lit.CreateShaderProgram("shaders/modelVertex.vs", "shaders/fragment.fs");
+    lit.SetDiffuseTexture("textures/donplush.png");
+    donquixoteplush.SetMaterial(lit);
+    suzanne.SetMaterial(lit);
+
     core::Mesh screenQuad = core::Mesh::generateQuad();
     core::Model screenQuadModel({ screenQuad });
 
 
-    core::Texture cmgtGatoTexture("textures/CMGaTo_crop.png");
+    // core::Texture cmgtGatoTexture("textures/CMGaTo_crop.png");
     core::Texture donQuixoteTexture("Textures/LCB_Sinner_Don_Quixote_Profile.png");
-    core::Texture donQuixoteNormalTexture("Textures/LCB_Sinner_Don_Quixote_Profile_normal.png");
+    // core::Texture donQuixoteNormalTexture("Textures/LCB_Sinner_Don_Quixote_Profile_normal.png");
     core::Texture brickDifTexture("Textures/red_brick_diff_4k.png");
     core::Texture brickNormalTexture("Textures/red_brick_nor_gl_4k.png");
-    core::Texture hexDifTexture("textures/hexDiff.png");
-    core::Texture hexNormTexture("textures/hexNorm.png");
+    // core::Texture hexDifTexture("textures/hexDiff.png");
+    // core::Texture hexNormTexture("textures/hexNorm.png");
     core::Texture donplushTexture("textures/donplush.png");
     core::Texture whiteSquare("textures/WhiteSquare.png");
 
@@ -319,10 +327,14 @@ int main() {
     glUseProgram(modelShaderProgram);
     glUniform1i(objectLightAmountUniform, lights.size());
     glBindVertexArray(0);
+    objectLightAmountUniform = glGetUniformLocation(lit.GetShaderProgram(), "lightsAmount");
+    glUseProgram(lit.GetShaderProgram());
+    glUniform1i(objectLightAmountUniform, lights.size());
+    glBindVertexArray(0);
 
-    GLint mvpMatrixUniform = glGetUniformLocation(modelShaderProgram, "mvpMatrix");
+    GLint vpMatrixUniform = glGetUniformLocation(modelShaderProgram, "vpMatrix");
     GLint mMatrixUniform = glGetUniformLocation(modelShaderProgram, "mMatrix");
-    GLint lightMvpMatrixUniform = glGetUniformLocation(lightObjShaderProgram, "mvpMatrix");
+    GLint lightVpMatrixUniform = glGetUniformLocation(lightObjShaderProgram, "vpMatrix");
     GLint lightMMatrixUniform = glGetUniformLocation(lightObjShaderProgram, "mMatrix");
     GLint camPosUniform = glGetUniformLocation(modelShaderProgram, "camPos");
 
@@ -438,12 +450,31 @@ int main() {
             glUniform1f(lightIntensityUniform, lights[i]->GetIntensity());
             glUniform1f(lightSpecIntensityUniform, lights[i]->GetSpecularIntensity());
             glBindVertexArray(0);
+
+            const unsigned int litShaderProgram = lit.GetShaderProgram();
+            glUseProgram(litShaderProgram);
+            GLint testlightColorUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "color").c_str());
+            GLint testlightPositionUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "position").c_str());
+            GLint testlightIntensityUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "intensity").c_str());
+            GLint testlightSpecIntensityUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "specularIntensity").c_str());
+            GLint testlightTypeUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "type").c_str());
+            glUniform1f(testlightTypeUniform, lightType);
+            glUniform4fv(testlightColorUniform, 1, &lights[i]->GetColor()[0]);
+            if (lightType == 0) {
+                glUniform3fv(testlightPositionUniform, 1, &lights[i]->transform.position[0]);
+            }
+            else if (lightType == 1) {
+                glUniform3fv(testlightPositionUniform, 1, &lights[i]->transform.GetFowDir()[0]);
+            }
+            glUniform1f(testlightIntensityUniform, lights[i]->GetIntensity());
+            glUniform1f(testlightSpecIntensityUniform, lights[i]->GetSpecularIntensity());
+            glBindVertexArray(0);
             glUseProgram(lightObjShaderProgram);
 
             GLint lightDebugColUniform = glGetUniformLocation(lightObjShaderProgram, "lightColor");
             lightSphere.transform.Translate(lights[i]->transform.position);
             lightSphere.transform.Scale(glm::vec3(lights[i]->GetIntensity() * 0.2f));
-            glUniformMatrix4fv(lightMvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection() * lightSphere.transform.getModelMatrix()));
+            glUniformMatrix4fv(lightVpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection()));
             glUniformMatrix4fv(lightMMatrixUniform, 1, GL_FALSE, glm::value_ptr(lightSphere.transform.getModelMatrix()));
             glUniform4fv(lightDebugColUniform, 1, &lights[i]->GetColor()[0]);
             if (lightType != 1) {
@@ -458,33 +489,34 @@ int main() {
 
         camera.ControlCamera();
         glUseProgram(modelShaderProgram);
-        glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection() * quadModel.transform.getModelMatrix()));
+        glUniformMatrix4fv(vpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection()));
         glUniformMatrix4fv(mMatrixUniform, 1, GL_FALSE, glm::value_ptr(quadModel.transform.getModelMatrix()));
         // glActiveTexture(GL_TEXTURE0);
         // glUniform1i(objectTextUniform, 0);
         // glBindTexture(GL_TEXTURE_2D, cmgtGatoTexture.getId());
-        LoadTextures(modelShaderProgram,donQuixoteTexture, brickNormalTexture);
+        LoadTextures(modelShaderProgram,whiteSquare, brickNormalTexture);
         quadModel.render(drawMode);
-        glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection() * sphere.transform.getModelMatrix()));
+        glUniformMatrix4fv(vpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection()));
         glUniformMatrix4fv(mMatrixUniform, 1, GL_FALSE, glm::value_ptr(sphere.transform.getModelMatrix()));
         LoadTextures(modelShaderProgram,brickDifTexture, brickNormalTexture);
-        sphere.render(drawMode);
-
-        glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection() * donquixoteplush.transform.getModelMatrix()));
-        glUniformMatrix4fv(mMatrixUniform, 1, GL_FALSE, glm::value_ptr(donquixoteplush.transform.getModelMatrix()));
-        LoadTextures(modelShaderProgram,donplushTexture, whiteSquare);
-        donquixoteplush.render(drawMode);
+        // sphere.render(drawMode);
         glBindVertexArray(0);
 
+
+        lit.SetCamUniforms(&camera);
+        lit.SetTextures();
+
+        donquixoteplush.SetMaterialMatrixUniform();
+        donquixoteplush.render(drawMode);
+
+        suzanne.SetMaterialMatrixUniform();
+        suzanne.render(drawMode);
+
         glUseProgram(modelShaderProgram);
-        glUniformMatrix4fv(mvpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection() * suzanne.transform.getModelMatrix()));
+        glUniformMatrix4fv(vpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection()));
         glUniformMatrix4fv(mMatrixUniform, 1, GL_FALSE, glm::value_ptr(suzanne.transform.getModelMatrix()));
         glUniform3fv(camPosUniform, 1, &camera.GetCameraPos()[0]);
-        // glUniform4fv(objectColor0Uniform, 1, &objectColor[0]);
-        // glActiveTexture(GL_TEXTURE0);
-        // glUniform1i(objectTextUniform, 0);
-        // glBindTexture(GL_TEXTURE_2D, donQuixoteTexture.getId());
-        LoadTextures(modelShaderProgram, brickDifTexture, brickNormalTexture);
+        // LoadTextures(modelShaderProgram, brickDifTexture, brickNormalTexture);
 
         GLint lightAI0Uniform = glGetUniformLocation(modelShaderProgram, "ambientIntensity");
         glUniform1f(lightAI0Uniform, ambientIntensity);
@@ -518,6 +550,7 @@ int main() {
 
     glDeleteProgram(modelShaderProgram);
     glDeleteProgram(lightObjShaderProgram);
+    lit.DeleteShaderProgram();
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
