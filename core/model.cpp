@@ -13,6 +13,10 @@ namespace core {
         this->material = material;
     }
 
+    void Model::SetMaterialTextures() {
+        material.SetTextures();
+    }
+
     void Model::SetMaterialMatrixUniform() {
         const unsigned int shaderProgram = material.GetShaderProgram();
         GLint mMatrixUniform = glGetUniformLocation(shaderProgram, "mMatrix");

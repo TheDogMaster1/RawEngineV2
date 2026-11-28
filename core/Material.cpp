@@ -74,6 +74,12 @@ namespace core {
         SetTextures();
     }
 
+    void Material::SetBothTextures(std::string texturePathDif, std::string texturePathNormal) {
+        diffuseTexture = Texture(texturePathDif);
+        normalTexture = Texture(texturePathNormal);
+        SetTextures();
+    }
+
     void Material::SetDefaultTextures(std::string texturePath) {
         const Texture defaultTexture = Texture(texturePath);
         diffuseTexture = defaultTexture;

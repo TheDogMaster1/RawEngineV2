@@ -17,6 +17,7 @@ namespace core {
         Model(std::vector<core::Mesh> meshes, core::Material material) : meshes(meshes), material(material) {}
         void SetMaterial(Material material);
         void SetMaterialMatrixUniform();
+        void SetMaterialTextures();
         void render(GLenum drawMode);
 
     };

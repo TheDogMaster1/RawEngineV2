@@ -35,6 +35,7 @@ namespace core {
 
         void SetDiffuseTexture(std::string texturePath);
         void SetNormalTexture(std::string texturePath);
+        void SetBothTextures(std::string texturePathDif, std::string texturePathNormal);
         void SetTextures();
 
         void SetCamUniforms(Core::Camera* camera);
