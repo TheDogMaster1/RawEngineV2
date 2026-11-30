@@ -534,15 +534,17 @@ int main() {
 
 
 
-        glUseProgram(modelShaderProgram);
-        glUniformMatrix4fv(vpMatrixUniform, 1, GL_FALSE, glm::value_ptr(camera.GetViewProjection()));
-        glUniformMatrix4fv(mMatrixUniform, 1, GL_FALSE, glm::value_ptr(suzanne.transform.getModelMatrix()));
-        glUniform3fv(camPosUniform, 1, &camera.GetCameraPos()[0]);
-        // LoadTextures(modelShaderProgram, brickDifTexture, brickNormalTexture);
-
         GLint lightAI0Uniform = glGetUniformLocation(modelShaderProgram, "ambientIntensity");
+        glUseProgram(modelShaderProgram);
         glUniform1f(lightAI0Uniform, ambientIntensity);
-        // suzanne.render(drawMode);
+        glBindVertexArray(0);
+        lightAI0Uniform = glGetUniformLocation(lit.GetShaderProgram(), "ambientIntensity");
+        glUseProgram(lit.GetShaderProgram());
+        glUniform1f(lightAI0Uniform, ambientIntensity);
+        glBindVertexArray(0);
+        lightAI0Uniform = glGetUniformLocation(brick.GetShaderProgram(), "ambientIntensity");
+        glUseProgram(brick.GetShaderProgram());
+        glUniform1f(lightAI0Uniform, ambientIntensity);
         glBindVertexArray(0);
 
 
