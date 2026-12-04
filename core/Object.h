@@ -15,6 +15,7 @@ namespace core {
     public:
         Transform transform;
         void SetName(std::string name);
+        const std::string GetName();
     };
 } // core
 

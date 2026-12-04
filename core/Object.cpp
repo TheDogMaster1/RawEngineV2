@@ -9,4 +9,7 @@ namespace core {
         this->name = name;
     }
 
+    const std::string Object::GetName() {
+        return name;
+    }
 } // core

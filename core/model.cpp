@@ -14,11 +14,19 @@ namespace core {
     }
 
     void Model::SetMaterialTextures() {
+        if (material.GetShaderProgram() == 0) {
+            printf("No material found in %s.\n", name.c_str());
+            return;
+        }
         material.SetTextures();
     }
 
     void Model::SetMaterialMatrixUniform() {
         const unsigned int shaderProgram = material.GetShaderProgram();
+        if (shaderProgram == 0) {
+            printf("No material found in %s.\n", name.c_str());
+            return;
+        }
         GLint mMatrixUniform = glGetUniformLocation(shaderProgram, "mMatrix");
         glUseProgram(shaderProgram);
         glUniformMatrix4fv(mMatrixUniform, 1, GL_FALSE, glm::value_ptr(transform.getModelMatrix()));
