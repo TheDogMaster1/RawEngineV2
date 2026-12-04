@@ -101,7 +101,29 @@ namespace core {
         // printf("diffuse texture id: %d\nnormal texture id: %d\n", diffuseTexture.getId(), normalTexture.getId());
     }
 
-    void Material::SetCamUniforms(Core::Camera* camera) {
+    void Material::SetLight(LightObj *light, int i) {
+        float lightType = light->GetType();
+        std::string lightUniformString = "lights[" + std::to_string(i) + "].";
+        glUseProgram(materialShaderProgram);
+        GLint lightColorUniform = glGetUniformLocation(materialShaderProgram, (lightUniformString + "color").c_str());
+        GLint lightPositionUniform = glGetUniformLocation(materialShaderProgram, (lightUniformString + "position").c_str());
+        GLint lightIntensityUniform = glGetUniformLocation(materialShaderProgram, (lightUniformString + "intensity").c_str());
+        GLint lightSpecIntensityUniform = glGetUniformLocation(materialShaderProgram, (lightUniformString + "specularIntensity").c_str());
+        GLint lightTypeUniform = glGetUniformLocation(materialShaderProgram, (lightUniformString + "type").c_str());
+        glUniform1f(lightTypeUniform, lightType);
+        glUniform4fv(lightColorUniform, 1, &light->GetColor()[0]);
+        if (lightType == 0) {
+            glUniform3fv(lightPositionUniform, 1, &light->transform.position[0]);
+        }
+        else if (lightType == 1) {
+            glUniform3fv(lightPositionUniform, 1, &light->transform.GetFowDir()[0]);
+        }
+        glUniform1f(lightIntensityUniform, light->GetIntensity());
+        glUniform1f(lightSpecIntensityUniform, light->GetSpecularIntensity());
+        glBindVertexArray(0);
+    }
+
+    void Material::SetCamUniforms(Camera* camera) {
         GLint vpMatrixUniform = glGetUniformLocation(materialShaderProgram, "vpMatrix");
         GLint camPosUniform = glGetUniformLocation(materialShaderProgram, "camPos");
 

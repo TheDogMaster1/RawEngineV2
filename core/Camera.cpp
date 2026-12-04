@@ -5,7 +5,7 @@
 #include "Camera.h"
 #include <GLFW/glfw3.h>
 
-namespace Core {
+namespace core {
     Camera::Camera(glm::vec3 pos, glm::vec2 aspectRatio) {
         this->cameraPos = pos;
         this->aspectRatio = aspectRatio;

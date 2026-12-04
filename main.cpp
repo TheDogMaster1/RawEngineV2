@@ -44,7 +44,7 @@ bool holdingRMB = false;
 
 GLenum drawMode = GL_TRIANGLES;
 
-Core::Camera camera(glm::vec3(0.0f, 0.0f, 10.0f), glm::vec2(g_width, g_height));
+core::Camera camera(glm::vec3(0.0f, 0.0f, 10.0f), glm::vec2(g_width, g_height));
 
 core::LightObj light1(glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3(-2.0f, 0.0f, 0.0f), 1, 256, 0);
 
@@ -453,43 +453,9 @@ int main() {
             glUniform1f(lightSpecIntensityUniform, lights[i]->GetSpecularIntensity());
             glBindVertexArray(0);
 
-            const unsigned int litShaderProgram = lit.GetShaderProgram();
-            glUseProgram(litShaderProgram);
-            lightColorUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "color").c_str());
-            lightPositionUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "position").c_str());
-            lightIntensityUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "intensity").c_str());
-            lightSpecIntensityUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "specularIntensity").c_str());
-            lightTypeUniform = glGetUniformLocation(litShaderProgram, (lightUniformString + "type").c_str());
-            glUniform1f(lightTypeUniform, lightType);
-            glUniform4fv(lightColorUniform, 1, &lights[i]->GetColor()[0]);
-            if (lightType == 0) {
-                glUniform3fv(lightPositionUniform, 1, &lights[i]->transform.position[0]);
-            }
-            else if (lightType == 1) {
-                glUniform3fv(lightPositionUniform, 1, &lights[i]->transform.GetFowDir()[0]);
-            }
-            glUniform1f(lightIntensityUniform, lights[i]->GetIntensity());
-            glUniform1f(lightSpecIntensityUniform, lights[i]->GetSpecularIntensity());
-            glBindVertexArray(0);
+            lit.SetLight(lights[i], i);
 
-            const unsigned int brickShaderProgram = brick.GetShaderProgram();
-            glUseProgram(brickShaderProgram);
-            lightColorUniform = glGetUniformLocation(brickShaderProgram, (lightUniformString + "color").c_str());
-            lightPositionUniform = glGetUniformLocation(brickShaderProgram, (lightUniformString + "position").c_str());
-            lightIntensityUniform = glGetUniformLocation(brickShaderProgram, (lightUniformString + "intensity").c_str());
-            lightSpecIntensityUniform = glGetUniformLocation(brickShaderProgram, (lightUniformString + "specularIntensity").c_str());
-            lightTypeUniform = glGetUniformLocation(brickShaderProgram, (lightUniformString + "type").c_str());
-            glUniform1f(lightTypeUniform, lightType);
-            glUniform4fv(lightColorUniform, 1, &lights[i]->GetColor()[0]);
-            if (lightType == 0) {
-                glUniform3fv(lightPositionUniform, 1, &lights[i]->transform.position[0]);
-            }
-            else if (lightType == 1) {
-                glUniform3fv(lightPositionUniform, 1, &lights[i]->transform.GetFowDir()[0]);
-            }
-            glUniform1f(lightIntensityUniform, lights[i]->GetIntensity());
-            glUniform1f(lightSpecIntensityUniform, lights[i]->GetSpecularIntensity());
-            glBindVertexArray(0);
+            brick.SetLight(lights[i], i);
 
             glUseProgram(lightObjShaderProgram);
             GLint lightDebugColUniform = glGetUniformLocation(lightObjShaderProgram, "lightColor");

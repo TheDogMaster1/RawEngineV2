@@ -7,6 +7,7 @@
 
 #include "texture.h"
 #include "Camera.h"
+#include "LightObj.h"
 #include <fstream>
 #include <sstream>
 #include <algorithm>
@@ -38,7 +39,9 @@ namespace core {
         void SetBothTextures(std::string texturePathDif, std::string texturePathNormal);
         void SetTextures();
 
-        void SetCamUniforms(Core::Camera* camera);
+        void SetLight(LightObj* light, int i);
+
+        void SetCamUniforms(Camera* camera);
 
         unsigned int GetShaderProgram();
     };

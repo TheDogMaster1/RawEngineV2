@@ -9,7 +9,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <Glfw//glfw3.h>
 
-namespace Core {
+namespace core {
     class Camera {
     private:
         glm::vec3 cameraPos;
