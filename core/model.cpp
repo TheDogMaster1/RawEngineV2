@@ -4,6 +4,7 @@
 
 namespace core {
     void Model::render(GLenum drawMode) {
+        if (!enabled) return;
         for (int i = 0; i < meshes.size(); ++i) {
             meshes[i].render(drawMode);
         }

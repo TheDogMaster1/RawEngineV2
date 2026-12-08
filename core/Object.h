@@ -13,6 +13,7 @@ namespace core {
     protected:
         std::string name = "obj";
     public:
+        bool enabled = true;
         Transform transform;
         void SetName(std::string name);
         const std::string GetName();

@@ -178,8 +178,8 @@ void LoadTextures(const unsigned int shaderProgram, core::Texture &difTexture, c
 /**
  * make sure to put this between ImGui::Begin and End.
  */
-void ChangeObjectTransforms(core::Model* object) {
-    if (ImGui::CollapsingHeader((object->GetName() + "Input").c_str())) {
+void CreateImGui(core::Model* object) {
+    if (ImGui::CollapsingHeader((object->GetName() + "Input##xx").c_str())) {
         if (ImGui::InputFloat3("Scale", &object->transform.scale[0])) {
             object->transform.Scale(object->transform.scale);
         }
@@ -188,6 +188,43 @@ void ChangeObjectTransforms(core::Model* object) {
         }
         if (ImGui::InputFloat3("Rotation", &object->transform.rotation[0])) {
             object->transform.Rotate(object->transform.rotation);
+        }
+        ImGui::Checkbox("enabled", &object->enabled);
+    }
+}
+
+void CreateImGui(core::LightObj* light, int i) {
+    ImGui::PushID(i);
+    glm::vec4 lightColor = light->GetColor();
+    float lightIntensity = light->GetIntensity();
+    float lightSpecInt = light->GetSpecularIntensity();
+    float lightType = light->GetType();
+
+    std::string lightGuiName = "Light" + std::to_string(i+1);
+    if (ImGui::CollapsingHeader(lightGuiName.c_str())) {
+        if (lightType == 0) {
+            // glm::vec3 lightPos = lights[i]->transform.GetPosition();
+            if (ImGui::InputFloat3("LightPos", &light->transform.position[0])) {
+                light->transform.Translate(light->transform.position);
+            }
+        }
+        else if (lightType == 1) {
+            // glm::vec3 lightDir = lights[i]->transform.GetRotation();
+            if (ImGui::InputFloat3("LightDir", &light->transform.rotation[0])) {
+                light->transform.Rotate(light->transform.rotation);
+            }
+        }
+        if (ImGui::InputFloat("Intensity", &lightIntensity, 1)) {
+            light->SetIntensity(lightIntensity);
+        }
+        if (ImGui::InputFloat("Specular Intensity", &lightSpecInt)) {
+            light->SetSpecularIntensity(lightSpecInt);
+        }
+        if (ImGui::ColorEdit4("LightColor", &lightColor[0])) {
+            light->SetColor(lightColor);
+        }
+        if ( ImGui::InputFloat("LightType", &lightType)) {
+            light->SetType(lightType);
         }
     }
 }
@@ -297,6 +334,7 @@ int main() {
     core::Model lightSphere = core::AssimpLoader::loadModel("models/BlenderSphere.obj");
     core::Mesh quad = core::Mesh::generateQuad();
     core::Model quadModel({quad});
+    quadModel.SetName("quadmodel");
 
     quadModel.transform.Translate(glm::vec3(0,0,-2.5));
     quadModel.transform.Rotate(glm::vec3(0, 0, 180));
@@ -317,6 +355,12 @@ int main() {
     sphere.SetMaterial(brick);
     sphere.transform.Translate(glm::vec3(0, 4, 0));
     quadModel.SetMaterial(brick);
+
+    std::vector<core::Model> models;
+    models.push_back(quadModel);
+    models.push_back(sphere);
+    models.push_back(donquixoteplush);
+    models.push_back(suzanne);
 
     core::Mesh screenQuad = core::Mesh::generateQuad();
     core::Model screenQuadModel({ screenQuad });
@@ -365,9 +409,7 @@ int main() {
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
         ImGui::Begin("Raw Engine v2");
-        if (ImGui::CollapsingHeader("test")) {
-            ImGui::Text("Hello :)");
-        }
+        ImGui::Text("Scene settings");
         if (ImGui::Button("Switch Draw Mode")) {
             if (drawMode == GL_TRIANGLES) {
                 drawMode = GL_LINES;
@@ -379,52 +421,23 @@ int main() {
         ImGui::InputFloat("Speed", &cameraSpeed, 1);
         ImGui::SliderFloat("Ambient Intensity", &ambientIntensity, 0, 1);
         ImGui::InputInt("fbType", &fbType);
-        ImGui::BeginTabBar("Stuff");
+        ImGui::Text("Hierarchy");
+        ImGui::BeginTabBar("Hierarchy");
         if (ImGui::BeginTabItem("Objects")) {
-            ChangeObjectTransforms(&sphere);
-            ChangeObjectTransforms(&suzanne);
-            ChangeObjectTransforms(&donquixoteplush);
+            for (int i = 0; i < static_cast<int>(models.size()); i++) {
+                ImGui::PushID(i);
+                CreateImGui(&models[i]);
+                ImGui::PopID();
+            }
+            // CreateImGui(&sphere);
+            // CreateImGui(&suzanne);
+            // CreateImGui(&donquixoteplush);
             ImGui::EndTabItem();
         }
 
         if (ImGui::BeginTabItem("Lights")) {
             for (int i = 0; i < static_cast<int>(lights.size()); i++) {
-                ImGui::PushID(i);
-
-                glm::vec4 lightColor = lights[i]->GetColor();
-                float lightIntensity = lights[i]->GetIntensity();
-                float lightSpecInt = lights[i]->GetSpecularIntensity();
-                float lightType = lights[i]->GetType();
-
-                std::string lightGuiName = "Light" + std::to_string(i+1);
-                if (ImGui::CollapsingHeader(lightGuiName.c_str())) {
-                    if (lightType == 0) {
-                        // glm::vec3 lightPos = lights[i]->transform.GetPosition();
-                        if (ImGui::InputFloat3("LightPos", &lights[i]->transform.position[0])) {
-                            lights[i]->transform.Translate(lights[i]->transform.position);
-                        }
-                    }
-                    else if (lightType == 1) {
-                        // glm::vec3 lightDir = lights[i]->transform.GetRotation();
-                        if (ImGui::InputFloat3("LightDir", &lights[i]->transform.rotation[0])) {
-                            lights[i]->transform.Rotate(lights[i]->transform.rotation);
-                        }
-                    }
-                    if (ImGui::InputFloat("Intensity", &lightIntensity, 1)) {
-                        lights[i]->SetIntensity(lightIntensity);
-                    }
-                    if (ImGui::InputFloat("Specular Intensity", &lightSpecInt)) {
-                        lights[i]->SetSpecularIntensity(lightSpecInt);
-                    }
-                    if (ImGui::ColorEdit4("LightColor", &lightColor[0])) {
-                        lights[i]->SetColor(lightColor);
-                    }
-                    if ( ImGui::InputFloat("LightType", &lightType)) {
-                        lights[i]->SetType(lightType);
-                    }
-                }
-
-
+                CreateImGui(lights[i], i);
 
                 ImGui::PopID();
             }
@@ -467,21 +480,27 @@ int main() {
         brick.SetCamUniforms(&camera);
         cmgato.SetCamUniforms(&camera);
 
-        donquixoteplush.SetMaterialTextures();
-        donquixoteplush.SetMaterialMatrixUniform();
-        donquixoteplush.render(drawMode);
+        for (core::Model& model: models) {
+            model.SetMaterialTextures();
+            model.SetMaterialMatrixUniform();
+            model.render(drawMode);
+        }
 
-        suzanne.SetMaterialTextures();
-        suzanne.SetMaterialMatrixUniform();
-        suzanne.render(drawMode);
-
-        sphere.SetMaterialTextures();
-        sphere.SetMaterialMatrixUniform();
-        sphere.render(drawMode);
-
-        quadModel.SetMaterialTextures();
-        quadModel.SetMaterialMatrixUniform();
-        quadModel.render(drawMode);
+        // donquixoteplush.SetMaterialTextures();
+        // donquixoteplush.SetMaterialMatrixUniform();
+        // donquixoteplush.render(drawMode);
+        //
+        // suzanne.SetMaterialTextures();
+        // suzanne.SetMaterialMatrixUniform();
+        // suzanne.render(drawMode);
+        //
+        // sphere.SetMaterialTextures();
+        // sphere.SetMaterialMatrixUniform();
+        // sphere.render(drawMode);
+        //
+        // quadModel.SetMaterialTextures();
+        // quadModel.SetMaterialMatrixUniform();
+        // quadModel.render(drawMode);
 
         GLint lightAI0Uniform = glGetUniformLocation(lit.GetShaderProgram(), "ambientIntensity");
         glUseProgram(lit.GetShaderProgram());
