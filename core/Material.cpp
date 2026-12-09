@@ -137,4 +137,7 @@ namespace core {
         // SetTextures();
         return materialShaderProgram;
     }
+
+    Texture& Material::GetDiffuseTexture() { return diffuseTexture; }
+    Texture& Material::GetNormalTexture() { return normalTexture; }
 } // core

@@ -6,6 +6,8 @@
 #include <sstream>
 #include <algorithm>
 #include <iostream>
+#include <nfd.h>
+#include <nfd_glfw3.h>
 
 #include "imgui_internal.h"
 #include "core/mesh.h"
@@ -55,8 +57,38 @@ core::LightObj light3(glm::vec3(0.0f, 0.0f, 1.0f), glm::vec3(0.0f, 2.0f, 0.0f), 
 float ambientIntensity = 0.1f;
 
 std::vector<core::LightObj*> lights;
+std::vector<core::Material*> materials;
 
 
+void set_native_window(GLFWwindow* glfwWindow, nfdwindowhandle_t* nativeWindow) {
+    if (!NFD_GetNativeWindowFromGLFWWindow(glfwWindow, nativeWindow)) {
+        printf("NFD_GetNativeWindowFromGLFWWindow failed\n");
+    }
+}
+
+std::string ReadFilePath(GLFWwindow* window) {
+    std::string outPath;
+    char* path;
+    nfdopendialogu8args_t args = {0};
+    set_native_window(window, &args.parentWindow);
+    const nfdresult_t res = NFD_OpenDialogU8_With(&path, &args);
+    switch (res) {
+        case NFD_OKAY:
+            printf("NFD_OpenDialogU8_With success: %s\n", path);
+            outPath = path;
+            NFD_FreePathU8(path);
+            break;
+        case NFD_CANCEL:
+            printf("NFD_OpenDialogU8_With cancelled\n");
+            break;
+        case NFD_ERROR:
+            printf("NFD_OpenDialogU8_With error: %s\n", NFD_GetError());
+            break;
+        default:
+            break;
+    }
+    return outPath;
+}
 
 void CameraCallBack(GLFWwindow *window, double xpos, double ypos) {
     if (holdingRMB) {
@@ -179,7 +211,7 @@ void LoadTextures(const unsigned int shaderProgram, core::Texture &difTexture, c
  * make sure to put this between ImGui::Begin and End.
  */
 void CreateImGui(core::Model* object) {
-    if (ImGui::CollapsingHeader((object->GetName() + "Input##xx").c_str())) {
+    if (ImGui::CollapsingHeader(object->GetName().c_str())) {
         if (ImGui::InputFloat3("Scale", &object->transform.scale[0])) {
             object->transform.Scale(object->transform.scale);
         }
@@ -190,6 +222,20 @@ void CreateImGui(core::Model* object) {
             object->transform.Rotate(object->transform.rotation);
         }
         ImGui::Checkbox("enabled", &object->enabled);
+
+        core::Material current_materal = object->GetCurrentMaterial(); //found the code for the dropdown box from https://github.com/ocornut/imgui/issues/1658
+        if (ImGui::BeginCombo("##combo", current_materal.name.c_str())) // The second parameter is the label previewed before opening the combo.
+        {
+            for (int n = 0; n < materials.size(); n++)
+            {
+                bool is_selected = (&current_materal == materials[n]); // You can store your selection however you want, outside or inside your objects
+                if (ImGui::Selectable(materials[n]->name.c_str(), is_selected))
+                    object->SetMaterial(*materials[n]);
+                if (is_selected)
+                ImGui::SetItemDefaultFocus();   // You may set the initial focus when opening the combo (scrolling + for keyboard navigation support)
+        }
+            ImGui::EndCombo();
+        }
     }
 }
 
@@ -229,6 +275,21 @@ void CreateImGui(core::LightObj* light, int i) {
     }
 }
 
+void CreateImGui(core::Material* material, GLFWwindow* window) {
+    if (ImGui::CollapsingHeader(material->name.c_str())) {
+        if (ImGui::ImageButton("Diffuse", material->GetDiffuseTexture().getId(), ImVec2(40, 40))) {
+            std::string filepath = ReadFilePath(window);
+            if (!filepath.empty()) {
+                material->SetDiffuseTexture(filepath);
+            }
+        } ImGui::SameLine();
+        if (ImGui::ImageButton("Normal", material->GetNormalTexture().getId(), ImVec2(40, 40))) {
+            std::string filepath = ReadFilePath(window);
+            if (!filepath.empty()) {material->SetNormalTexture(filepath);}
+        }
+    }
+}
+
 int main() {
     glfwInit();
     glfwWindowHint(GLFW_SAMPLES, 4);
@@ -257,6 +318,12 @@ int main() {
         return -1;
     }
 
+    // initialize NFD
+    if (NFD_Init() != NFD_OKAY) {
+        printf("NFD_Init failed: %s\n", NFD_GetError());
+        return 0;
+    }
+
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
@@ -276,22 +343,12 @@ int main() {
 
 
     const GLuint modelVertexShader = generateShader("shaders/modelVertex.vs", GL_VERTEX_SHADER);
-    const GLuint fragmentShader = generateShader("shaders/fragment.fs", GL_FRAGMENT_SHADER);
     const GLuint lightObjShader = generateShader("shaders/lightObj.frag", GL_FRAGMENT_SHADER);
     const GLuint fbFragmentShader = generateShader("shaders/fbFragment.fs", GL_FRAGMENT_SHADER);
     const GLuint fbVertexShader = generateShader("shaders/vertex.vs", GL_VERTEX_SHADER);
 
     int success;
     char infoLog[512];
-    // const unsigned int modelShaderProgram = glCreateProgram();
-    // glAttachShader(modelShaderProgram, modelVertexShader);
-    // glAttachShader(modelShaderProgram, fragmentShader);
-    // glLinkProgram(modelShaderProgram);
-    // glGetProgramiv(modelShaderProgram, GL_LINK_STATUS, &success);
-    // if (!success) {
-    //     glGetProgramInfoLog(modelShaderProgram, 512, NULL, infoLog);
-    //     printf("Error! Making Shader Program: %s\n", infoLog);
-    // }
     const unsigned int lightObjShaderProgram = glCreateProgram();
     glAttachShader(lightObjShaderProgram, modelVertexShader);
     glAttachShader(lightObjShaderProgram, lightObjShader);
@@ -314,7 +371,6 @@ int main() {
 
 
     glDeleteShader(modelVertexShader);
-    glDeleteShader(fragmentShader);
     glDeleteShader(lightObjShader);
     glDeleteShader(fbFragmentShader);
     glDeleteShader(fbVertexShader);
@@ -340,16 +396,19 @@ int main() {
     quadModel.transform.Rotate(glm::vec3(0, 0, 180));
     quadModel.transform.Scale(glm::vec3(5, 5, 1));
 
-    core::Material lit;
-    core::Material brick;
-    core::Material cmgato;
+    core::Material lit("lit");
+    core::Material brick("brick");
+    core::Material cmgato("cmgato");
     lit.CreateShaderProgram("shaders/modelVertex.vs", "shaders/fragment.fs");
     lit.SetDiffuseTexture("textures/donplush.png");
     // lit.SetNormalTexture("textures/red_brick_nor_4k.png");
+
     brick.CreateShaderProgram("shaders/modelVertex.vs", "shaders/fragment.fs");
-    brick.SetBothTextures("textures/red_brick_diff_4k.png", "textures/red_brick_nor_gl_4k.png");
+    brick.SetBothTextures("textures/WhiteSquare.png", "textures/red_brick_nor_gl_4k.png");
+
     cmgato.CreateShaderProgram("shaders/modelVertex.vs", "shaders/fragment.fs");
     cmgato.SetDiffuseTexture("textures/CMGaTo_crop.png");
+
     donquixoteplush.SetMaterial(lit);
     suzanne.SetMaterial(lit);
     sphere.SetMaterial(brick);
@@ -361,6 +420,12 @@ int main() {
     models.push_back(sphere);
     models.push_back(donquixoteplush);
     models.push_back(suzanne);
+
+
+    materials.push_back(&lit);
+    materials.push_back(&cmgato);
+    materials.push_back(&brick);
+
 
     core::Mesh screenQuad = core::Mesh::generateQuad();
     core::Model screenQuadModel({ screenQuad });
@@ -443,6 +508,14 @@ int main() {
             }
             ImGui::EndTabItem();
         }
+        if (ImGui::BeginTabItem("Materials")) {
+            for (int i = 0; i < static_cast<int>(materials.size()); i++) {
+                ImGui::PushID(i);
+                CreateImGui(materials[i], window);
+                ImGui::PopID();
+            }
+            ImGui::EndTabItem();
+        }
         ImGui::EndTabBar();
 
         ImGui::End();
@@ -485,22 +558,6 @@ int main() {
             model.SetMaterialMatrixUniform();
             model.render(drawMode);
         }
-
-        // donquixoteplush.SetMaterialTextures();
-        // donquixoteplush.SetMaterialMatrixUniform();
-        // donquixoteplush.render(drawMode);
-        //
-        // suzanne.SetMaterialTextures();
-        // suzanne.SetMaterialMatrixUniform();
-        // suzanne.render(drawMode);
-        //
-        // sphere.SetMaterialTextures();
-        // sphere.SetMaterialMatrixUniform();
-        // sphere.render(drawMode);
-        //
-        // quadModel.SetMaterialTextures();
-        // quadModel.SetMaterialMatrixUniform();
-        // quadModel.render(drawMode);
 
         GLint lightAI0Uniform = glGetUniformLocation(lit.GetShaderProgram(), "ambientIntensity");
         glUseProgram(lit.GetShaderProgram());
@@ -546,6 +603,8 @@ int main() {
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
+
+    NFD_Quit();
 
     glfwTerminate();
     return 0;

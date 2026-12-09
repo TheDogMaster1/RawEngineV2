@@ -21,6 +21,7 @@ namespace core {
         Texture normalTexture = Texture();
 
         unsigned int materialShaderProgram = 0;
+        unsigned int materialId = 0;
 
         GLint difTextureUniform = 0;
         GLint normalTextureUniform = 0;
@@ -29,7 +30,10 @@ namespace core {
         GLuint GenerateShader(const std::string &shaderPath, GLuint shaderType);
         void SetDefaultTextures(std::string texturePath);
     public:
+        std::string name = "";
+
         Material() = default;
+        Material(std::string name) : name(name) {}
 
         void CreateShaderProgram(std::string vertexShaderPath, std::string fragmentShaderPath);
         void DeleteShaderProgram();
@@ -44,6 +48,9 @@ namespace core {
         void SetCamUniforms(Camera* camera);
 
         unsigned int GetShaderProgram();
+
+        Texture& GetDiffuseTexture();
+        Texture& GetNormalTexture();
     };
 } // core
 

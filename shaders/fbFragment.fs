@@ -73,7 +73,7 @@ void main()
             break;
             case 3:
             FragColor = vec4(EdgeDetection(), 1);
-//            FragColor = vec4(InvertColor(FragColor), 1);
+            FragColor = vec4(InvertColor(FragColor), 1);
             break;
             case 4:
             FragColor = vec4(Blur(), 1);
