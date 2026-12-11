@@ -18,6 +18,7 @@
 #include "core/LightObj.h"
 #include "core/Transform.h"
 #include "core/Material.h"
+#include "core/luahandler.hpp"
 // #define MAC_CLION
 #define VSTUDIO
 
@@ -292,38 +293,6 @@ void CreateImGui(core::Material* material, GLFWwindow* window) {
 }
 
 int main() {
-    // lua_State *lua = luaL_newstate();
-    // luaL_openlibs(lua);
-    // luaL_loadfile(lua, "helloworld.lua");
-    // lua_call(lua, 0, 0);
-    //
-    //
-    // // lua_getglobal(lua, "grade");
-    // // if (lua_isnumber(lua, -1)) {
-    // //     int grade = lua_tonumber(lua, -1);
-    // //     printf("The Grade is %d\n", grade);
-    // // }
-    //
-    // lua_getglobal(lua, "MouseClick");
-    // lua_pushinteger(lua, 20);
-    // lua_pushinteger(lua, 30);
-    // lua_pushstring(lua, "Middle Button");
-    //
-    // lua_call(lua, 3, 4);
-    //
-    // int top = lua_gettop(lua);
-    // for (int i = 1; i <= top; i++) {
-    //     if (!lua_isnil(lua, -1)) {
-    //         float value = lua_tonumber(lua, -1);
-    //         printf("[%d] = %f\n", i, value);
-    //         lua_pop(lua, 1);
-    //     }
-    // }
-    //
-    // lua_close(lua);
-    //
-    // return 0;
-
     glfwInit();
     glfwWindowHint(GLFW_SAMPLES, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -408,8 +377,7 @@ int main() {
     glDeleteShader(fbFragmentShader);
     glDeleteShader(fbVertexShader);
 
-
-
+    
 
     core::Model suzanne = core::AssimpLoader::loadModel("models/nonormalmonkey.obj");
     suzanne.SetName("suzanne");
@@ -619,9 +587,6 @@ int main() {
     }
     
     glDeleteProgram(lightObjShaderProgram);
-    // lit.DeleteShaderProgram();
-    // brick.DeleteShaderProgram();
-    // cmgato.DeleteShaderProgram();
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
