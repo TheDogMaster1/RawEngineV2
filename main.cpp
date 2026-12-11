@@ -8,6 +8,7 @@
 #include <iostream>
 #include <nfd.h>
 #include <nfd_glfw3.h>
+#include <lua.hpp>
 
 #include "imgui_internal.h"
 #include "core/mesh.h"
@@ -291,6 +292,38 @@ void CreateImGui(core::Material* material, GLFWwindow* window) {
 }
 
 int main() {
+    // lua_State *lua = luaL_newstate();
+    // luaL_openlibs(lua);
+    // luaL_loadfile(lua, "helloworld.lua");
+    // lua_call(lua, 0, 0);
+    //
+    //
+    // // lua_getglobal(lua, "grade");
+    // // if (lua_isnumber(lua, -1)) {
+    // //     int grade = lua_tonumber(lua, -1);
+    // //     printf("The Grade is %d\n", grade);
+    // // }
+    //
+    // lua_getglobal(lua, "MouseClick");
+    // lua_pushinteger(lua, 20);
+    // lua_pushinteger(lua, 30);
+    // lua_pushstring(lua, "Middle Button");
+    //
+    // lua_call(lua, 3, 4);
+    //
+    // int top = lua_gettop(lua);
+    // for (int i = 1; i <= top; i++) {
+    //     if (!lua_isnil(lua, -1)) {
+    //         float value = lua_tonumber(lua, -1);
+    //         printf("[%d] = %f\n", i, value);
+    //         lua_pop(lua, 1);
+    //     }
+    // }
+    //
+    // lua_close(lua);
+    //
+    // return 0;
+
     glfwInit();
     glfwWindowHint(GLFW_SAMPLES, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -586,9 +619,9 @@ int main() {
     }
     
     glDeleteProgram(lightObjShaderProgram);
-    lit.DeleteShaderProgram();
-    brick.DeleteShaderProgram();
-    cmgato.DeleteShaderProgram();
+    // lit.DeleteShaderProgram();
+    // brick.DeleteShaderProgram();
+    // cmgato.DeleteShaderProgram();
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();

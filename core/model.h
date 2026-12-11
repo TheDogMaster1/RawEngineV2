@@ -15,6 +15,9 @@ namespace core {
 
         Model(std::vector<core::Mesh> meshes) : meshes(meshes) {}
         Model(std::vector<core::Mesh> meshes, core::Material material) : meshes(meshes), material(&material) {}
+        ~Model() {
+            material = nullptr;
+        }
         void SetMaterial(Material &material);
         void SetMaterialMatrixUniform();
         void SetMaterialTextures();

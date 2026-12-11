@@ -33,6 +33,7 @@ namespace core {
     }
 
     void Material::DeleteShaderProgram() {
+        printf("Deleted program from %s\n", name.c_str());
         glDeleteProgram(materialShaderProgram);
     }
 

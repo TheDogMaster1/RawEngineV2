@@ -34,6 +34,9 @@ namespace core {
 
         Material() = default;
         Material(std::string name) : name(name) {}
+        ~Material() {
+            DeleteShaderProgram();
+        }
 
         void CreateShaderProgram(std::string vertexShaderPath, std::string fragmentShaderPath);
         void DeleteShaderProgram();
