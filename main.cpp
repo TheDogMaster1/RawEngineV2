@@ -441,18 +441,13 @@ int main() {
     lights.push_back(&light2);
     lights.push_back(&light3);
 
-    GLint objectLightAmountUniform = glGetUniformLocation(lit.GetShaderProgram(), "lightsAmount");
-    glUseProgram(lit.GetShaderProgram());
-    glUniform1i(objectLightAmountUniform, lights.size());
-    glBindVertexArray(0);
-    objectLightAmountUniform = glGetUniformLocation(brick.GetShaderProgram(), "lightsAmount");
-    glUseProgram(brick.GetShaderProgram());
-    glUniform1i(objectLightAmountUniform, lights.size());
-    glBindVertexArray(0);
-    objectLightAmountUniform = glGetUniformLocation(cmgato.GetShaderProgram(), "lightsAmount");
-    glUseProgram(cmgato.GetShaderProgram());
-    glUniform1i(objectLightAmountUniform, lights.size());
-    glBindVertexArray(0);
+
+    for (int i = 0; i < static_cast<int>(materials.size()); i++) {
+        GLint objectLightAmountUniform = glGetUniformLocation(materials[i]->GetShaderProgram(), "lightsAmount");
+        glUseProgram(materials[i]->GetShaderProgram());
+        glUniform1i(objectLightAmountUniform, lights.size());
+        glBindVertexArray(0);
+    }
 
     GLint lightVpMatrixUniform = glGetUniformLocation(lightObjShaderProgram, "vpMatrix");
     GLint lightMMatrixUniform = glGetUniformLocation(lightObjShaderProgram, "mMatrix");
@@ -559,18 +554,12 @@ int main() {
             model.render(drawMode);
         }
 
-        GLint lightAI0Uniform = glGetUniformLocation(lit.GetShaderProgram(), "ambientIntensity");
-        glUseProgram(lit.GetShaderProgram());
-        glUniform1f(lightAI0Uniform, ambientIntensity);
-        glBindVertexArray(0);
-        lightAI0Uniform = glGetUniformLocation(brick.GetShaderProgram(), "ambientIntensity");
-        glUseProgram(brick.GetShaderProgram());
-        glUniform1f(lightAI0Uniform, ambientIntensity);
-        glBindVertexArray(0);
-        lightAI0Uniform = glGetUniformLocation(cmgato.GetShaderProgram(), "ambientIntensity");
-        glUseProgram(cmgato.GetShaderProgram());
-        glUniform1f(lightAI0Uniform, ambientIntensity);
-        glBindVertexArray(0);
+        for (int i = 0; i < static_cast<int>(materials.size()); i++) {
+            GLint lightAI0Uniform = glGetUniformLocation(materials[i]->GetShaderProgram(), "ambientIntensity");
+            glUseProgram(materials[i]->GetShaderProgram());
+            glUniform1f(lightAI0Uniform, ambientIntensity);
+            glBindVertexArray(0);
+        }
 
         // second pass
         glBindFramebuffer(GL_FRAMEBUFFER, 0); // back to default
