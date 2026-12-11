@@ -34,7 +34,7 @@ namespace core {
         glBindVertexArray(0);
     }
 
-    Material Model::GetCurrentMaterial() {
-        return *material;
+    Material* Model::GetCurrentMaterial() {
+        return material;
     }
 }

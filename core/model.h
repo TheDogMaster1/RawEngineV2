@@ -23,6 +23,6 @@ namespace core {
         void SetMaterialTextures();
         void render(GLenum drawMode);
 
-        Material GetCurrentMaterial();
+        Material* GetCurrentMaterial();
     };
 }

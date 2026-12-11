@@ -225,12 +225,12 @@ void CreateImGui(core::Model* object) {
         }
         ImGui::Checkbox("enabled", &object->enabled);
 
-        core::Material current_materal = object->GetCurrentMaterial(); //found the code for the dropdown box from https://github.com/ocornut/imgui/issues/1658
-        if (ImGui::BeginCombo("##combo", current_materal.name.c_str())) // The second parameter is the label previewed before opening the combo.
+        core::Material* current_materal = object->GetCurrentMaterial(); //found the code for the dropdown box from https://github.com/ocornut/imgui/issues/1658
+        if (ImGui::BeginCombo("##combo", current_materal->name.c_str())) // The second parameter is the label previewed before opening the combo.
         {
             for (int n = 0; n < materials.size(); n++)
             {
-                bool is_selected = (&current_materal == materials[n]); // You can store your selection however you want, outside or inside your objects
+                bool is_selected = (&current_materal == &materials[n]); // You can store your selection however you want, outside or inside your objects
                 if (ImGui::Selectable(materials[n]->name.c_str(), is_selected))
                     object->SetMaterial(*materials[n]);
                 if (is_selected)
@@ -377,7 +377,7 @@ int main() {
     glDeleteShader(fbFragmentShader);
     glDeleteShader(fbVertexShader);
 
-    
+    // LuaHandler luahandler;
 
     core::Model suzanne = core::AssimpLoader::loadModel("models/nonormalmonkey.obj");
     suzanne.SetName("suzanne");
@@ -458,6 +458,8 @@ int main() {
     int fbType = 0;
 
     CreateFrameBuffer();
+
+    float testangle = 0;
 
     while (!glfwWindowShouldClose(window)) {
         //first pass
@@ -544,6 +546,9 @@ int main() {
 
         camera.ControlCamera();
 
+        donquixoteplush.transform.Rotate(glm::vec3(0, testangle, 0));
+
+        testangle += 100 * deltaTime;
 
         lit.SetCamUniforms(&camera);
         brick.SetCamUniforms(&camera);
