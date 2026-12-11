@@ -29,7 +29,7 @@ namespace core {
 
 
         // SetTextures();
-        SetDefaultTextures("textures/WhiteSquare.png");
+        SetDefaultTextures("textures/WhiteSquare.png", "textures/BaseNormal.png");
     }
 
     void Material::DeleteShaderProgram() {
@@ -81,10 +81,11 @@ namespace core {
         SetTextures();
     }
 
-    void Material::SetDefaultTextures(std::string texturePath) {
-        const Texture defaultTexture = Texture(texturePath);
-        diffuseTexture = defaultTexture;
-        normalTexture = defaultTexture;
+    void Material::SetDefaultTextures(std::string diffuseTexturePath, std::string normalTexturePath) {
+        const Texture defaultDiffuseTexture = Texture(diffuseTexturePath);
+        const Texture defaultNormalTexture = Texture(normalTexturePath);
+        diffuseTexture = defaultDiffuseTexture;
+        normalTexture = defaultNormalTexture;
         SetTextures();
     }
 

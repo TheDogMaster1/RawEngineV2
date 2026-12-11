@@ -405,7 +405,7 @@ int main() {
     // lit.SetNormalTexture("textures/red_brick_nor_4k.png");
 
     brick.CreateShaderProgram("shaders/modelVertex.vs", "shaders/fragment.fs");
-    brick.SetBothTextures("textures/WhiteSquare.png", "textures/red_brick_nor_gl_4k.png");
+    brick.SetBothTextures("textures/WhiteSquare.png", "textures/BaseNormal.png");
 
     cmgato.CreateShaderProgram("shaders/modelVertex.vs", "shaders/fragment.fs");
     cmgato.SetDiffuseTexture("textures/CMGaTo_crop.png");
@@ -431,9 +431,6 @@ int main() {
     core::Mesh screenQuad = core::Mesh::generateQuad();
     core::Model screenQuadModel({ screenQuad });
 
-    core::Texture brickNormalTexture("Textures/red_brick_nor_gl_4k.png");
-    core::Texture whiteSquare("textures/WhiteSquare.png");
-
     glm::vec4 clearColor = glm::vec4(0.2f, 0.2f, 0.2f, 1.0f);
     glClearColor(clearColor.r,
                  clearColor.g, clearColor.b, clearColor.a);
@@ -458,8 +455,6 @@ int main() {
     int fbType = 0;
 
     CreateFrameBuffer();
-
-    float testangle = 0;
 
     while (!glfwWindowShouldClose(window)) {
         //first pass
@@ -546,9 +541,6 @@ int main() {
 
         camera.ControlCamera();
 
-        donquixoteplush.transform.Rotate(glm::vec3(0, testangle, 0));
-
-        testangle += 100 * deltaTime;
 
         lit.SetCamUniforms(&camera);
         brick.SetCamUniforms(&camera);

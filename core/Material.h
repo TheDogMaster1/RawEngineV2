@@ -28,7 +28,7 @@ namespace core {
 
         std::string ReadFileToString(const std::string &filePath);
         GLuint GenerateShader(const std::string &shaderPath, GLuint shaderType);
-        void SetDefaultTextures(std::string texturePath);
+        void SetDefaultTextures(std::string diffuseTexturePath, std::string normalTexturePath);
     public:
         std::string name = "";
 
