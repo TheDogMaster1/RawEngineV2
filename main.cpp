@@ -38,6 +38,7 @@
 
 int g_width = 800;
 int g_height = 600;
+int fps = 0;
 
 float cameraSpeed = 1.0f;
 
@@ -156,6 +157,20 @@ void CreateFrameBuffer() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
+void DeleteFrameBuffer() {
+    if (framebuffer != 0) {
+        glDeleteFramebuffers(1, &framebuffer);
+        framebuffer = 0;
+    }
+    if (textureColorbuffer != 0) {
+        glDeleteTextures(1, &textureColorbuffer);
+        textureColorbuffer = 0;
+    }
+    if (rbo != 0) {
+        glDeleteRenderbuffers(1, &rbo);
+        rbo = 0;
+    }
+}
 
 void framebufferSizeCallback(GLFWwindow *window,
                              int width, int height) {
@@ -164,6 +179,7 @@ void framebufferSizeCallback(GLFWwindow *window,
     glViewport(0, 0, width, height);
     camera.ChangeAspectRatio(glm::vec2(g_width, g_height));
 
+    DeleteFrameBuffer();
     CreateFrameBuffer();
 }
 
@@ -467,6 +483,7 @@ int main() {
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
         ImGui::Begin("Raw Engine v2");
+        ImGui::Text(("fps: " + std::to_string(fps)).c_str());
         ImGui::Text("Scene settings");
         if (ImGui::Button("Switch Draw Mode")) {
             if (drawMode == GL_TRIANGLES) {
@@ -580,14 +597,17 @@ int main() {
         glfwPollEvents();
         finishFrameTime = glfwGetTime();
         deltaTime = static_cast<float>(finishFrameTime - currentTime);
+        fps = static_cast<float>(1 / deltaTime);
         currentTime = finishFrameTime;
     }
-    
+    glDeleteProgram(fbShaderProgram);
     glDeleteProgram(lightObjShaderProgram);
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 
+
+    DeleteFrameBuffer();
     NFD_Quit();
 
     glfwTerminate();
